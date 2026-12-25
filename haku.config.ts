@@ -1,0 +1,30 @@
+import { defineExtension } from 'haku-sdk/extension'
+import { added, library, unfinished, watching } from './src/capabilities.ts'
+import continueWidget from './src/continue.ts'
+import libraryWidget from './src/library.ts'
+import recentWidget from './src/recent.ts'
+import watchingWidget from './src/watching.ts'
+
+export default defineExtension({
+  id: 'satorusaka.plex',
+  title: 'Plex',
+  description: 'Who is watching, where you left off and what’s new, from your own Plex.',
+  icon: 'smart_display',
+  iconFile: 'icon.png',
+  repository: 'satorusaka/haku-plex',
+  version: '1.0.0',
+  haku: '0.2.0',
+  widgets: [watchingWidget, continueWidget, recentWidget, libraryWidget],
+  capabilities: [watching, unfinished, added, library],
+  settings: [
+    { key: 'address', label: 'Plex address', type: 'address' },
+    { key: 'token', label: 'Plex token', secret: true },
+  ],
+  apiKey: { setting: 'token', create: { url: 'https://support.plex.tv/articles/204059436-finding-an-authentication-token-x-plex-token/' } },
+  runtime: {
+    module: 'src/module.ts',
+    refreshSeconds: 15,
+    local: [{ setting: 'address', protocols: ['http', 'https', 'ws', 'wss'], purpose: 'Reads what is playing and what is in your library' }],
+    sendTo: { token: ['local:address'] },
+  },
+})
