@@ -18,13 +18,21 @@ export default defineExtension({
   capabilities: [watching, unfinished, added, library],
   settings: [
     { key: 'address', label: 'Plex address', type: 'address' },
-    { key: 'token', label: 'Plex token', secret: true },
   ],
-  apiKey: { setting: 'token', create: { url: 'https://support.plex.tv/articles/204059436-finding-an-authentication-token-x-plex-token/' } },
   runtime: {
     module: 'src/module.ts',
     refreshSeconds: 15,
     local: [{ setting: 'address', protocols: ['http', 'https', 'ws', 'wss'], purpose: 'Reads what is playing and what is in your library' }],
-    sendTo: { token: ['local:address'] },
+    network: [{ host: 'plex.tv', purpose: 'Signs you in to Plex' }],
+    oauth: {
+      provider: 'Plex',
+      flow: 'plex',
+      deviceUrl: 'https://plex.tv/api/v2/pins',
+      tokenUrl: 'https://plex.tv/api/v2/pins',
+      revokeUrl: 'https://plex.tv/api/v2/users/signout',
+      clientId: 'haku:address',
+      sendTo: ['local:address'],
+      purpose: 'Reads what is playing and what is in your library',
+    },
   },
 })

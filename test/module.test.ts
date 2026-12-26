@@ -23,14 +23,14 @@ const picture = (path: string, size: 'poster' | 'still') => `${at}/photo/:/trans
 const shown = (address: string) => address.replace(/(X-Plex-Token=).+$/, '$1')
 
 type Answers = Record<string, unknown>
-const start = (answers: Answers = {}, answer?: (request: ModuleRequest) => Response | undefined, socket?: { port: number }, address = '192.168.1.20:32400') => startModule({
-  settings: { address, token: 'made-up-token' }, now, route: () => socket && { address: '127.0.0.1', port: socket.port },
+const start = (answers: Answers = {}, answer?: (request: ModuleRequest) => Response | undefined, socket?: { port: number }, address = '192.168.1.20:32400', signedIn: string | undefined = 'made-up-token') => startModule({
+  settings: { address }, ...(signedIn ? { signedIn } : {}), now, route: () => socket && { address: '127.0.0.1', port: socket.port },
   respond: async request => {
     const made = answer?.(request)
     if (made) return made
     const { pathname, searchParams } = request.url
     const found: Answers = {
-      '/': { friendlyName: 'Attic' }, '/status/sessions': { size: 0 }, '/hubs/continueWatching': { Hub: [] }, '/library/recentlyAdded': { size: 0 }, '/library/sections': { Directory: [] }, ...answers,
+      '/identity': { size: 0 }, '/': { friendlyName: 'Attic' }, '/status/sessions': { size: 0 }, '/hubs/continueWatching': { Hub: [] }, '/library/recentlyAdded': { size: 0 }, '/library/sections': { Directory: [] }, ...answers,
     }
     const body = found[`${pathname}?${searchParams.get('type')}${searchParams.has('addedAt>') ? ' new' : ''}`] ?? found[pathname.replace(/^\/plex(?=\/)/, '')]
     return body === undefined ? new Response('', { status: 404 }) : Response.json({ MediaContainer: body })
@@ -200,12 +200,28 @@ test('reads a Plex under a base path', async () => {
   assert.ok(module.requests.every(({ url }) => url.href.startsWith('https://media.lan/plex/')))
 })
 
-test('says what is wrong with a token or an address', async () => {
+test('before signing in, only checks that the address is a Plex', async () => {
+  await using module = await start({}, undefined, undefined, undefined, '')
+  assert.deepEqual(await module.catalog(), [])
+  assert.deepEqual(module.requests.map(({ url, headers }) => [url.href, headers['x-plex-token']]), [[`${at}/identity`, undefined]])
+  await using wrong = await start({}, () => new Response('<html>'), undefined, undefined, '')
+  await rejects(wrong.catalog(), /no Plex at this address/)
+})
+
+test('tells a sign-in that is over from a server that is not theirs', async () => {
+  const refused = (account: number) => start({}, ({ url }) =>
+    url.host === 'plex.tv' ? Response.json({}, { status: account }) : url.pathname === '/identity' ? undefined : new Response('', { status: 401 }))
+  await using theirs = await refused(200)
+  await rejects(theirs.catalog(), /account can’t open this server/)
+  await using over = await refused(401)
+  await rejects(over.catalog(), /sign/i)
+})
+
+test('says what is wrong with an address', async () => {
   const failing = async (answer: () => Response, pattern: RegExp) => {
     await using module = await start({}, answer)
     await rejects(module.catalog(), pattern)
   }
-  await failing(() => new Response('', { status: 401 }), /doesn’t know this token/)
   await failing(() => new Response('<html>', { status: 200 }), /no Plex at this address/)
   await failing(() => new Response('', { status: 301, headers: { location: 'https://media.lan/' } }), /Use https:\/\/media\.lan instead/)
   await failing(() => new Response('', { status: 503 }), /answered 503/)

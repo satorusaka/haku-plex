@@ -29,7 +29,7 @@ const fresh = { sessions: 10 * second, shelf: 2 * minute, library: 5 * minute, n
 const serverKey = 'server'
 
 const server = (ctx: Context) => (ctx.settings.address.includes('://') ? ctx.settings.address : `http://${ctx.settings.address}`).replace(/\/+$/, '')
-const signedIn = (ctx: Context) => ({ 'x-plex-token': ctx.secret('token') })
+const signedIn = (ctx: Context) => ({ 'x-plex-token': ctx.secret('oauth') })
 
 /** Haku refuses a fifth request while four are on their way, so the rest wait here. */
 const lanes = Array.from({ length: 4 }, () => Promise.resolve())
@@ -42,8 +42,12 @@ function inTurn<T>(work: () => Promise<T>) {
 }
 
 async function get<T = Container>(ctx: Context, path: string): Promise<T> {
-  const response = await inTurn(() => ctx.fetch(`${server(ctx)}${path}`, { headers: { ...signedIn(ctx), accept: 'application/json' } }))
-  if (response.status === 401) throw ctx.keyRejected('Plex doesn’t know this token.')
+  const response = await inTurn(() => ctx.fetch(`${server(ctx)}${path}`, { headers: { ...(ctx.oauth?.signedIn ? signedIn(ctx) : {}), accept: 'application/json' } }))
+  if (response.status === 401) {
+    // Fails when the sign-in is over, and Studio asks for a new one. If it isn't, this server is someone else's.
+    await ctx.oauth!.renew()
+    throw new Error('Your Plex account can’t open this server.')
+  }
   const location = response.headers.location
   if (response.status >= 300 && response.status < 400 && location) {
     throw new Error(`This address forwards to another. Use ${new URL(location, server(ctx)).origin} instead.`)
@@ -109,7 +113,7 @@ const library = remembered(fresh.library, async ctx => {
 const cut = (words: string, length: number) => (words.length > length ? `${words.slice(0, length - 1).trimEnd()}…` : words).replace(/[\p{Cc}\p{Cs}]/gu, ' ')
 /** Plex makes the picture smaller itself. It can't be asked with a header, so the token goes in the address. */
 const image = (ctx: Context, path: string | undefined, width: number, height: number) =>
-  path ? `${server(ctx)}/photo/:/transcode?width=${width}&height=${height}&minSize=1&upscale=0&url=${encodeURIComponent(path)}&X-Plex-Token=${ctx.secret('token')}` : null
+  path ? `${server(ctx)}/photo/:/transcode?width=${width}&height=${height}&minSize=1&upscale=0&url=${encodeURIComponent(path)}&X-Plex-Token=${ctx.secret('oauth')}` : null
 const poster = (ctx: Context, media: Media) => image(ctx, (media.type === 'episode' ? media.grandparentThumb : media.thumb) ?? media.parentThumb ?? media.thumb, 200, 300)
 /** An episode's own picture is a scene from it. A movie's is its poster, so its backdrop is the scene. */
 const still = (ctx: Context, media: Media) => image(ctx, (media.type === 'episode' ? media.thumb : undefined) ?? media.art ?? media.grandparentArt ?? media.thumb ?? media.parentThumb, 512, 288)
@@ -236,8 +240,11 @@ let told = ''
 
 export const { catalog, refresh, message } = defineRuntimeModule<Settings>({
   async catalog(ctx) {
+    // Anyone may ask Plex who it is, so a wrong address shows before signing in.
+    await get(ctx, '/identity')
+    if (!ctx.oauth?.signedIn) return []
     name.forget()
-    // The sessions are read too, so a token that may not see them fails here, where the Owner is told.
+    // The sessions are read too, so an account that may not see them fails here, where the Owner is told.
     const [label] = await Promise.all([name.get(ctx), sessions.get(ctx)])
     told = label
     await follow(ctx)

@@ -13,14 +13,14 @@ The widgets show the server's name beside the title. Turn off **Server name** in
 
 ## Set it up
 
-Needs a Haku that shows pictures in extension widgets (0.2.0).
+Needs Haku 0.2.0.
 
-1. Find your Plex token, as [Plex describes](https://support.plex.tv/articles/204059436-finding-an-authentication-token-x-plex-token/).
-2. In Studio, install the extension from `satorusaka/haku-plex`, add the integration, and enter Plex's address, such as `192.168.1.20:32400`, and the token.
+1. In Studio, install the extension from `satorusaka/haku-plex`, add the integration, and enter Plex's address, such as `192.168.1.20:32400`.
+2. On the integration's page, choose **Sign in to Plex** and enter the code at [plex.tv/link](https://plex.tv/link). Plex calls Haku an unverified app there; check that the code matches.
 
-A Plex token stands for your whole Plex account; Plex has no smaller ones. Haku encrypts it and sends it only to that address, and the extension only reads. Never commit a token to this repository. Plex says a token found this way is only valid temporarily.
+A Plex sign-in stands for your whole Plex account; Plex has no smaller ones. Haku encrypts it and sends it only to that address and plex.tv, and the extension only reads. **Revoke** on the same page ends it.
 
-Continue watching is the token's owner's own. Now watching shows everyone's.
+Continue watching is that of the account you signed in with. Now watching shows everyone's.
 
 Haku follows Plex over a WebSocket, so a start, pause or stop shows within seconds. Where a proxy doesn't pass WebSockets on, Haku asks every 15 seconds instead.
 
@@ -31,7 +31,7 @@ Needs Node 24. `npm install` brings [haku-sdk](https://github.com/satorusaka/Hak
 | Command | What |
 | --- | --- |
 | `npm run preview` | The widgets with made-up data, at http://127.0.0.1:5181, following your edits |
-| `npm run dev -- --settings settings.json` | The module in Haku's sandbox against your own Plex. Git ignores `settings.json`: `{ "address": "192.168.1.20:32400", "token": "…" }` |
+| `npm run dev -- --server https://haku.local` | Your edits on your own Haku, signed in to your own Plex |
 | `npm run build` | Rebuilds `release/` and `haku-extension.json` |
 | `npm test` | The module in Haku's sandbox against a made-up Plex |
 | `npm run verify` | Checks the release matches the source, Haku accepts it and every widget fits. Needs Chrome or Chromium |
@@ -44,7 +44,7 @@ Needs Node 24. `npm install` brings [haku-sdk](https://github.com/satorusaka/Hak
 | `src/watching.ts`, `src/continue.ts`, `src/recent.ts`, `src/library.ts` | The widgets; `src/parts.ts` holds what they share |
 | `release/`, `haku-extension.json` | What Haku installs. Generated: run `npm run build` |
 
-Tested with a real Plex 1.43.6 with an account, two more people in its Plex Home, a small library, real conversions and playback reported by a script. Not tested yet: Plex's own TV and phone apps, live TV, a large library and remote access.
+Tested with a real Plex 1.43.6 with an account and its real sign-in, two more people in its Plex Home, a small library, real conversions and playback reported by a script. Not tested yet: Plex's own TV and phone apps, live TV, a large library and remote access.
 
 ## Release
 

@@ -150,7 +150,7 @@ var __module = (() => {
   var fresh = { sessions: 10 * second, shelf: 2 * minute, library: 5 * minute, name: 5 * minute };
   var serverKey = "server";
   var server = (ctx) => (ctx.settings.address.includes("://") ? ctx.settings.address : `http://${ctx.settings.address}`).replace(/\/+$/, "");
-  var signedIn = (ctx) => ({ "x-plex-token": ctx.secret("token") });
+  var signedIn = (ctx) => ({ "x-plex-token": ctx.secret("oauth") });
   var lanes = Array.from({ length: 4 }, () => Promise.resolve());
   var lane = 0;
   function inTurn(work) {
@@ -162,8 +162,11 @@ var __module = (() => {
     return done;
   }
   async function get(ctx, path) {
-    const response = await inTurn(() => ctx.fetch(`${server(ctx)}${path}`, { headers: { ...signedIn(ctx), accept: "application/json" } }));
-    if (response.status === 401) throw ctx.keyRejected("Plex doesn\u2019t know this token.");
+    const response = await inTurn(() => ctx.fetch(`${server(ctx)}${path}`, { headers: { ...ctx.oauth?.signedIn ? signedIn(ctx) : {}, accept: "application/json" } }));
+    if (response.status === 401) {
+      await ctx.oauth.renew();
+      throw new Error("Your Plex account can\u2019t open this server.");
+    }
     const location = response.headers.location;
     if (response.status >= 300 && response.status < 400 && location) {
       throw new Error(`This address forwards to another. Use ${new URL(location, server(ctx)).origin} instead.`);
@@ -225,7 +228,7 @@ var __module = (() => {
     return { movies, shows, episodes, songs, week: week.reduce((sum, some) => sum + some, 0) };
   });
   var cut = (words2, length) => (words2.length > length ? `${words2.slice(0, length - 1).trimEnd()}\u2026` : words2).replace(/[\p{Cc}\p{Cs}]/gu, " ");
-  var image = (ctx, path, width, height) => path ? `${server(ctx)}/photo/:/transcode?width=${width}&height=${height}&minSize=1&upscale=0&url=${encodeURIComponent(path)}&X-Plex-Token=${ctx.secret("token")}` : null;
+  var image = (ctx, path, width, height) => path ? `${server(ctx)}/photo/:/transcode?width=${width}&height=${height}&minSize=1&upscale=0&url=${encodeURIComponent(path)}&X-Plex-Token=${ctx.secret("oauth")}` : null;
   var poster = (ctx, media) => image(ctx, (media.type === "episode" ? media.grandparentThumb : media.thumb) ?? media.parentThumb ?? media.thumb, 200, 300);
   var still = (ctx, media) => image(ctx, (media.type === "episode" ? media.thumb : void 0) ?? media.art ?? media.grandparentArt ?? media.thumb ?? media.parentThumb, 512, 288);
   var titleOf = (media) => cut((media.type === "episode" ? media.grandparentTitle : media.type === "season" ? media.parentTitle : "") || media.title || "Untitled", 120);
@@ -357,6 +360,8 @@ var __module = (() => {
   var told = "";
   var { catalog, refresh, message } = defineRuntimeModule({
     async catalog(ctx) {
+      await get(ctx, "/identity");
+      if (!ctx.oauth?.signedIn) return [];
       name.forget();
       const [label] = await Promise.all([name.get(ctx), sessions.get(ctx)]);
       told = label;

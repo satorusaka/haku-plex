@@ -5,14 +5,14 @@ import test from 'node:test'
 // `haku verify` checks that the release matches the source and that Haku accepts it. These are the promises to the Owner.
 const { widgets, connection, runtime } = JSON.parse(await readFile(new URL('../haku-extension.json', import.meta.url), 'utf8'))
 
-test('the release has four widgets, and asks for an address and a token', () => {
+test('the release has four widgets, and asks for an address', () => {
   assert.deepEqual(widgets.map(({ path }: { path: string }) => path).sort(), ['continue', 'library', 'recent', 'watching'].map(name => `release/satorusaka.plex.${name}.widget.json`))
-  assert.deepEqual(connection.settings.map(({ key, secret = false }: { key: string; secret?: boolean }) => [key, secret]), [['address', false], ['token', true]])
+  assert.deepEqual(connection.settings.map(({ key, secret = false }: { key: string; secret?: boolean }) => [key, secret]), [['address', false]])
 })
 
-test('the module reaches only Plex, which alone gets the token, and changes nothing', () => {
-  assert.deepEqual(runtime.network ?? [], [])
+test('the module reaches only Plex, and plex.tv to sign in, and changes nothing', () => {
+  assert.deepEqual(runtime.network.map(({ host }: { host: string }) => host), ['plex.tv'])
   assert.deepEqual(runtime.local.map(({ setting }: { setting: string }) => setting), ['address'])
-  assert.deepEqual(runtime.sendTo, { token: ['local:address'] })
+  assert.deepEqual(runtime.oauth.sendTo, ['local:address'])
   assert.ok(!runtime.actions)
 })

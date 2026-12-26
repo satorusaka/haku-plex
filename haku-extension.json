@@ -10,7 +10,7 @@
     "serverMajor": 1,
     "haku": "0.2.0"
   },
-  "sdk": "0.2.2",
+  "sdk": "0.5.0",
   "iconFile": {
     "path": "release/icon.png",
     "sha256": "cf497f6727c4d9146cb7a3fe9e7797c15297f29df12e472eeeca7823e7b34697"
@@ -57,24 +57,13 @@
         "key": "address",
         "label": "Plex address",
         "type": "address"
-      },
-      {
-        "key": "token",
-        "label": "Plex token",
-        "secret": true
       }
-    ],
-    "apiKey": {
-      "setting": "token",
-      "create": {
-        "url": "https://support.plex.tv/articles/204059436-finding-an-authentication-token-x-plex-token/"
-      }
-    }
+    ]
   },
   "runtime": {
     "module": {
       "path": "release/runtime.js",
-      "sha256": "ea9e9a3ddbada7bad207790f6096faff10e39b840088ef53daa9f6a98d270640"
+      "sha256": "6e01295ed08dd9400baaae935fdeb4ccba3bc1cf4a8649e3305d88a15e8bd8f1"
     },
     "refreshSeconds": 15,
     "local": [
@@ -89,10 +78,23 @@
         "purpose": "Reads what is playing and what is in your library"
       }
     ],
-    "sendTo": {
-      "token": [
+    "network": [
+      {
+        "host": "plex.tv",
+        "purpose": "Signs you in to Plex"
+      }
+    ],
+    "oauth": {
+      "provider": "Plex",
+      "flow": "plex",
+      "deviceUrl": "https://plex.tv/api/v2/pins",
+      "tokenUrl": "https://plex.tv/api/v2/pins",
+      "revokeUrl": "https://plex.tv/api/v2/users/signout",
+      "clientId": "haku:address",
+      "sendTo": [
         "local:address"
-      ]
+      ],
+      "purpose": "Reads what is playing and what is in your library"
     }
   }
 }
