@@ -44,7 +44,7 @@ Needs Node 24. `npm install` brings [haku-sdk](https://github.com/satorusaka/Hak
 | `src/watching.ts`, `src/continue.ts`, `src/recent.ts`, `src/library.ts` | The widgets; `src/parts.ts` holds what they share |
 | `release/`, `haku-extension.json` | What Haku installs. Generated: run `npm run build` |
 
-Tested with a real Plex 1.43.6 that has no account, a small library and playback reported by a script. Not tested yet: a server with an account, which covers people's names, a refused token and converting; Plex's own TV and phone apps, live TV, a large library and remote access.
+Tested with a real Plex 1.43.6 with an account, two more people in its Plex Home, a small library, real conversions and playback reported by a script. Not tested yet: Plex's own TV and phone apps, live TV, a large library and remote access.
 
 ## Release
 

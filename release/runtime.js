@@ -243,8 +243,10 @@ var __module = (() => {
     const { TranscodeSession: work } = session;
     if (!isConverting(session)) return listed(session.type === "episode" ? episodeOf(session) : "", work ? "Direct stream" : "Direct play");
     if (work?.videoDecision !== "transcode") return "Converting the sound";
-    const size = Math.max(work.height ?? 0, Math.round((work.width ?? 0) * 9 / 16));
-    return size ? `Converting to ${size}p` : "Converting";
+    const { width = 0, height = 0, bitrate = 0 } = session.Media?.[0] ?? {};
+    const size = Math.max(height, Math.round(width * 9 / 16));
+    const to = [size ? `${size}p` : "", bitrate >= 1e3 ? `${Math.round(bitrate / 1e3)} Mbps` : bitrate ? `${bitrate} kbps` : ""].filter(Boolean).join(", ");
+    return to ? `Converting to ${to}` : "Converting";
   }
   function streamOf(ctx, session) {
     const { duration: length, viewOffset: position = 0 } = session;

@@ -15,7 +15,9 @@ type Playing = Media & {
   sessionKey: string
   User?: { title?: string }
   Player?: { title?: string; product?: string; state?: string }
-  TranscodeSession?: { videoDecision?: string; audioDecision?: string; width?: number; height?: number }
+  TranscodeSession?: { videoDecision?: string; audioDecision?: string }
+  /** What the player gets, so the converted size and bitrate (in kbps) while Plex converts. */
+  Media?: { width?: number; height?: number; bitrate?: number }[]
 }
 type Container = { size?: number; totalSize?: number; Metadata?: Media[] }
 type Section = { key: string; type: string }
@@ -129,9 +131,11 @@ function howOf(session: Playing) {
   const { TranscodeSession: work } = session
   if (!isConverting(session)) return listed(session.type === 'episode' ? episodeOf(session) : '', work ? 'Direct stream' : 'Direct play')
   if (work?.videoDecision !== 'transcode') return 'Converting the sound'
+  const { width = 0, height = 0, bitrate = 0 } = session.Media?.[0] ?? {}
   // A wide movie is less tall than the size it's known by.
-  const size = Math.max(work.height ?? 0, Math.round((work.width ?? 0) * 9 / 16))
-  return size ? `Converting to ${size}p` : 'Converting'
+  const size = Math.max(height, Math.round(width * 9 / 16))
+  const to = [size ? `${size}p` : '', bitrate >= 1_000 ? `${Math.round(bitrate / 1_000)} Mbps` : bitrate ? `${bitrate} kbps` : ''].filter(Boolean).join(', ')
+  return to ? `Converting to ${to}` : 'Converting'
 }
 
 function streamOf(ctx: Context, session: Playing) {

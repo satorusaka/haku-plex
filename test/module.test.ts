@@ -62,7 +62,7 @@ test('keeps to names Haku accepts, without control characters or half an emoji',
 test('reports who is watching, with paused ones last', async () => {
   await using module = await start({ '/status/sessions': { Metadata: [
     session('1', 'Sam', movie('m1', 'Night Ferry'), 79, 'paused'), session('2', 'Robin', episode('e4'), 30),
-    session('3', 'Sam', movie('m2', 'The Long Orbit', { duration: minutes(122) }), 30, 'playing', { Player: { product: 'Plex Web', state: 'playing' }, TranscodeSession: { videoDecision: 'transcode', audioDecision: 'copy', width: 1920, height: 804 } }),
+    session('3', 'Sam', movie('m2', 'The Long Orbit', { duration: minutes(122) }), 30, 'playing', { Player: { product: 'Plex Web', state: 'playing' }, TranscodeSession: { videoDecision: 'transcode', audioDecision: 'copy' }, Media: [{ width: 1920, height: 804, bitrate: 8100 }] }),
   ] } })
   await module.catalog()
   const report = value(await module.refresh(), 'watching')
@@ -71,7 +71,7 @@ test('reports who is watching, with paused ones last', async () => {
   })
   assert.deepEqual(report.items.map((item: any) => ({ ...item, poster: shown(item.poster) })), [
     { title: 'Harbour Lights', person: 'Robin', device: 'Living room TV', poster: picture('/m/s1/thumb', 'poster'), percent: 63, left: '18 min left', paused: false, converting: false, how: 'S1 E4 · Direct play' },
-    { title: 'The Long Orbit', person: 'Sam', device: 'Plex Web', poster: picture('/m/m2/thumb', 'poster'), percent: 25, left: '1 h 32 min left', paused: false, converting: true, how: 'Converting to 1080p' },
+    { title: 'The Long Orbit', person: 'Sam', device: 'Plex Web', poster: picture('/m/m2/thumb', 'poster'), percent: 25, left: '1 h 32 min left', paused: false, converting: true, how: 'Converting to 1080p, 8 Mbps' },
     { title: 'Night Ferry', person: 'Sam', device: 'Living room TV', poster: picture('/m/m1/thumb', 'poster'), percent: 79, left: '21 min left', paused: true, converting: false, how: 'Direct play' },
   ])
 })
