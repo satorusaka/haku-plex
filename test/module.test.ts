@@ -215,6 +215,34 @@ test('tells a sign-in that is over from a server that is not theirs', async () =
   await rejects(theirs.catalog(), /account can’t open this server/)
   await using over = await refused(401)
   await rejects(over.catalog(), /sign/i)
+  // plex.tv being down says nothing about the sign-in.
+  await using down = await refused(503)
+  await rejects(down.catalog(), /account can’t open this server/)
+})
+
+test('signs in with a PIN, and out again, under one ID', async () => {
+  let entered = false
+  const answer = ({ url, method }: ModuleRequest) => {
+    const pin = { id: 136, code: 'HRDN', expiresIn: 900, authToken: entered ? 'made-up-token' : null }
+    if (url.pathname === '/api/v2/pins' && method === 'POST') return Response.json(pin, { status: 201 })
+    if (url.pathname === '/api/v2/pins/136') return Response.json(pin)
+    return new Response('', { status: 404 })
+  }
+  await using module = await start({}, answer, undefined, undefined, '')
+  const { state, ...shown } = await module.signIn.start()
+  assert.deepEqual(shown, { code: 'HRDN', url: 'https://plex.tv/link', completeUrl: 'https://www.plex.tv/link/?pin=HRDN', expiresSeconds: 900, pollSeconds: 3 })
+  assert.equal(await module.signIn.poll(state), 'waiting')
+  entered = true
+  assert.deepEqual(await module.signIn.poll(state), { token: 'made-up-token' })
+  assert.equal(await module.signIn.poll(7), 'expired')
+  assert.ok(module.requests.every(({ url, headers }) => url.host === 'plex.tv' && headers['x-plex-product'] === 'Haku' && !headers['x-plex-token']))
+  const ids = new Set(module.requests.map(({ headers }) => headers['x-plex-client-identifier']))
+  assert.equal(ids.size, 1)
+  assert.match([...ids][0]!, /^haku-[0-9a-f-]{36}$/)
+
+  await using leaving = await start({}, () => new Response(null, { status: 204 }))
+  await leaving.signIn.end()
+  assert.deepEqual(leaving.requests.map(({ url, method, headers }) => [url.href, method, headers['x-plex-token']]), [['https://plex.tv/api/v2/users/signout', 'DELETE', 'made-up-token']])
 })
 
 test('says what is wrong with an address', async () => {

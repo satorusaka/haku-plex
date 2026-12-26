@@ -1,6 +1,9 @@
 import { defineRuntimeModule } from 'haku-sdk/runtime'
 import type { RuntimeContext, RuntimeReport } from 'haku-sdk/runtime'
 import { added as addedCapability, library as libraryCapability, most, unfinished as continueCapability, watching as watchingCapability } from './capabilities.ts'
+import { signInIsOver } from './sign-in.ts'
+
+export { signIn } from './sign-in.ts'
 
 type Settings = { address: string }
 type Context = RuntimeContext<Settings>
@@ -44,8 +47,8 @@ function inTurn<T>(work: () => Promise<T>) {
 async function get<T = Container>(ctx: Context, path: string): Promise<T> {
   const response = await inTurn(() => ctx.fetch(`${server(ctx)}${path}`, { headers: { ...(ctx.oauth?.signedIn ? signedIn(ctx) : {}), accept: 'application/json' } }))
   if (response.status === 401) {
-    // Fails when the sign-in is over, and Studio asks for a new one. If it isn't, this server is someone else's.
-    await ctx.oauth!.renew()
+    // Ends the sign-in when it is over, and Studio asks for a new one. If it isn't, this server is someone else's.
+    if (await signInIsOver(ctx)) await ctx.oauth!.renew()
     throw new Error('Your Plex account can’t open this server.')
   }
   const location = response.headers.location

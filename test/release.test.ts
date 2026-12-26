@@ -13,6 +13,6 @@ test('the release has four widgets, and asks for an address', () => {
 test('the module reaches only Plex, and plex.tv to sign in, and changes nothing', () => {
   assert.deepEqual(runtime.network.map(({ host }: { host: string }) => host), ['plex.tv'])
   assert.deepEqual(runtime.local.map(({ setting }: { setting: string }) => setting), ['address'])
-  assert.deepEqual(runtime.oauth.sendTo, ['local:address'])
+  assert.deepEqual(runtime.oauth.sendTo, ['local:address', 'plex.tv'])
   assert.ok(!runtime.actions)
 })
