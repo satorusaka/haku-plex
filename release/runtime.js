@@ -21,6 +21,7 @@ var __module = (() => {
   var module_exports = {};
   __export(module_exports, {
     catalog: () => catalog,
+    identify: () => identify,
     message: () => message,
     refresh: () => refresh,
     signIn: () => signIn
@@ -388,7 +389,11 @@ var __module = (() => {
     return stopped;
   }
   var told = "";
-  var { catalog, refresh, message } = defineRuntimeModule({
+  var { identify, catalog, refresh, message } = defineRuntimeModule({
+    async identify(ctx) {
+      const { MediaContainer: about } = await (await ctx.fetch(`${server(ctx)}/identity`, { headers: { accept: "application/json" } })).json();
+      return about?.machineIdentifier && about.version ? `Plex ${about.version.split(".").slice(0, 3).join(".")}` : null;
+    },
     async catalog(ctx) {
       await get(ctx, "/identity");
       if (!ctx.oauth?.signedIn) return [];

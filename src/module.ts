@@ -241,7 +241,12 @@ function stoppedSince(playing: Playing[]) {
 
 let told = ''
 
-export const { catalog, refresh, message } = defineRuntimeModule<Settings>({
+export const { identify, catalog, refresh, message } = defineRuntimeModule<Settings>({
+  async identify(ctx) {
+    const { MediaContainer: about } = await (await ctx.fetch(`${server(ctx)}/identity`, { headers: { accept: 'application/json' } })).json<{ MediaContainer?: { machineIdentifier?: string; version?: string } }>()
+    return about?.machineIdentifier && about.version ? `Plex ${about.version.split('.').slice(0, 3).join('.')}` : null
+  },
+
   async catalog(ctx) {
     // Anyone may ask Plex who it is, so a wrong address shows before signing in.
     await get(ctx, '/identity')

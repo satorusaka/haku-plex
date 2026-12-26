@@ -5,12 +5,12 @@
   "description": "Who is watching, where you left off and what’s new, from your own Plex.",
   "icon": "smart_display",
   "repository": "satorusaka/haku-plex",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "compatibility": {
     "serverMajor": 1,
     "haku": "0.2.0"
   },
-  "sdk": "0.6.0",
+  "sdk": "0.7.0",
   "iconFile": {
     "path": "release/icon.png",
     "sha256": "cf497f6727c4d9146cb7a3fe9e7797c15297f29df12e472eeeca7823e7b34697"
@@ -63,7 +63,7 @@
   "runtime": {
     "module": {
       "path": "release/runtime.js",
-      "sha256": "dee495584f6353ae213e3fafce714c54dd4bcb10c35fad1d6f45df9d2d7d6d4a"
+      "sha256": "a9e7ec2817f13dc4beb2b7ed1293edd144dae909692c3a71a6cd9c8bfef0799c"
     },
     "refreshSeconds": 15,
     "local": [
