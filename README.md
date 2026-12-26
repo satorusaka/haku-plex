@@ -40,6 +40,7 @@ Needs Node 24. `npm install` brings [haku-sdk](https://github.com/satorusaka/Hak
 | --- | --- |
 | `haku.config.ts` | The extension: its version, widgets, settings and what the module may reach |
 | `src/module.ts` | The module Haku runs in its sandbox: Plex's API to reports |
+| `src/sign-in.ts` | Plex’s sign-in with a code |
 | `src/capabilities.ts` | What the module reports to the four widgets |
 | `src/watching.ts`, `src/continue.ts`, `src/recent.ts`, `src/library.ts` | The widgets; `src/parts.ts` holds what they share |
 | `release/`, `haku-extension.json` | What Haku installs. Generated: run `npm run build` |

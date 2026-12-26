@@ -5,12 +5,12 @@
   "description": "Who is watching, where you left off and what’s new, from your own Plex.",
   "icon": "smart_display",
   "repository": "satorusaka/haku-plex",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "compatibility": {
     "serverMajor": 1,
     "haku": "0.2.0"
   },
-  "sdk": "0.5.0",
+  "sdk": "0.6.0",
   "iconFile": {
     "path": "release/icon.png",
     "sha256": "cf497f6727c4d9146cb7a3fe9e7797c15297f29df12e472eeeca7823e7b34697"
@@ -63,7 +63,7 @@
   "runtime": {
     "module": {
       "path": "release/runtime.js",
-      "sha256": "6e01295ed08dd9400baaae935fdeb4ccba3bc1cf4a8649e3305d88a15e8bd8f1"
+      "sha256": "dee495584f6353ae213e3fafce714c54dd4bcb10c35fad1d6f45df9d2d7d6d4a"
     },
     "refreshSeconds": 15,
     "local": [
@@ -86,13 +86,10 @@
     ],
     "oauth": {
       "provider": "Plex",
-      "flow": "plex",
-      "deviceUrl": "https://plex.tv/api/v2/pins",
-      "tokenUrl": "https://plex.tv/api/v2/pins",
-      "revokeUrl": "https://plex.tv/api/v2/users/signout",
-      "clientId": "haku:address",
+      "flow": "module",
       "sendTo": [
-        "local:address"
+        "local:address",
+        "plex.tv"
       ],
       "purpose": "Reads what is playing and what is in your library"
     }

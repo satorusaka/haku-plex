@@ -22,7 +22,8 @@ var __module = (() => {
   __export(module_exports, {
     catalog: () => catalog,
     message: () => message,
-    refresh: () => refresh
+    refresh: () => refresh,
+    signIn: () => signIn
   });
 
   // node_modules/haku-sdk/lib/chunk-M73TU4LD.js
@@ -143,6 +144,35 @@ var __module = (() => {
     actions: {}
   });
 
+  // src/sign-in.ts
+  async function plex(ctx, path, method = "GET", signedIn2 = false) {
+    let id = await ctx.store.get("clientId");
+    if (!id) await ctx.store.set("clientId", id = `haku-${crypto.randomUUID()}`);
+    return ctx.fetch(`https://plex.tv/api/v2${path}`, {
+      method,
+      headers: { accept: "application/json", "x-plex-product": "Haku", "x-plex-client-identifier": id, ...signedIn2 ? { "x-plex-token": ctx.secret("oauth") } : {} }
+    });
+  }
+  var signIn = {
+    async start(ctx) {
+      const response = await plex(ctx, "/pins", "POST");
+      if (!response.ok) throw new Error(`plex.tv answered ${response.status}.`);
+      const { id, code, expiresIn } = await response.json();
+      return { code, url: "https://plex.tv/link", completeUrl: `https://www.plex.tv/link/?pin=${code}`, expiresSeconds: expiresIn, pollSeconds: 3, state: id };
+    },
+    async poll(ctx, id) {
+      const response = await plex(ctx, `/pins/${id}`);
+      if (response.status === 404) return "expired";
+      if (!response.ok) return "waiting";
+      const { authToken } = await response.json();
+      return authToken ? { token: authToken } : "waiting";
+    },
+    async end(ctx) {
+      await plex(ctx, "/users/signout", "DELETE", true);
+    }
+  };
+  var signInIsOver = async (ctx) => (await plex(ctx, "/user", "GET", true).catch(() => void 0))?.status === 401;
+
   // src/module.ts
   var second = 1e3;
   var minute = 60 * second;
@@ -164,7 +194,7 @@ var __module = (() => {
   async function get(ctx, path) {
     const response = await inTurn(() => ctx.fetch(`${server(ctx)}${path}`, { headers: { ...ctx.oauth?.signedIn ? signedIn(ctx) : {}, accept: "application/json" } }));
     if (response.status === 401) {
-      await ctx.oauth.renew();
+      if (await signInIsOver(ctx)) await ctx.oauth.renew();
       throw new Error("Your Plex account can\u2019t open this server.");
     }
     const location = response.headers.location;
