@@ -254,3 +254,12 @@ test('says what is wrong with an address', async () => {
   await failing(() => new Response('', { status: 301, headers: { location: 'https://media.lan/' } }), /Use https:\/\/media\.lan instead/)
   await failing(() => new Response('', { status: 503 }), /answered 503/)
 })
+
+test('the Test button names Plex, and sends nothing of the Owner’s', async () => {
+  const answering = (answer: () => Response) => startModule({ settings: { address: '192.168.1.20:32400' }, now, respond: ({ url }) => url.pathname === '/identity' ? answer() : new Response('', { status: 404 }) })
+  await using module = await answering(() => Response.json({ MediaContainer: { size: 0, claimed: true, machineIdentifier: '798837c6', version: '1.43.6.11212-fa660d0cd' } }))
+  assert.equal(await module.identify('address'), 'Plex 1.43.6')
+  assert.ok(module.requests.length === 1 && module.requests.every(({ method, headers }) => method === 'GET' && !headers.authorization && !headers['x-api-key'] && !headers['x-emby-token'] && !headers['x-plex-token']))
+  await using other = await answering(() => new Response('<html>'))
+  await rejects(other.identify('address'), /no .+ at this address/)
+})
