@@ -5,12 +5,12 @@
   "description": "Who is watching, where you left off and what’s new, from your own Plex.",
   "icon": "smart_display",
   "repository": "satorusaka/haku-plex",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "compatibility": {
     "serverMajor": 1,
-    "haku": "0.2.0"
+    "haku": "0.3.0"
   },
-  "sdk": "0.7.0",
+  "sdk": "0.8.0",
   "iconFile": {
     "path": "release/icon.png",
     "sha256": "cf497f6727c4d9146cb7a3fe9e7797c15297f29df12e472eeeca7823e7b34697"
@@ -31,6 +31,16 @@
     {
       "path": "release/satorusaka.plex.watching.widget.json",
       "sha256": "09b9dac7d9a4a23c257cd8bc24ad0ca043da4079c44dc12a185ce9a426e27605"
+    }
+  ],
+  "complications": [
+    {
+      "path": "release/satorusaka.plex.library-reading.complication.json",
+      "sha256": "55a547a8e32dca768d5d86cf7772d7be3c7c867d64b8a48b1e69f9bf86772199"
+    },
+    {
+      "path": "release/satorusaka.plex.watching-reading.complication.json",
+      "sha256": "9f11d8a858f6c04d3bc88f14b6513c5c515319acb04c92347f885801ec9d1909"
     }
   ],
   "capabilities": [
