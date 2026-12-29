@@ -4,7 +4,7 @@ A Haku extension that shows what your own [Plex](https://www.plex.tv) is playing
 
 ![The widgets on a Haku display, with made-up titles](docs/widgets-dark.png)
 
-- **Now watching** (2×1, 2×2, 4×2, 4×4): everyone watching, with the title, person, device and time left. Amber means Plex is converting (transcoding) the video for that device. Long lists scroll by themselves.
+- **Now watching** (2×1, 2×2, 4×2 to 4×6): everyone watching, with the title, person, device and time left. Amber means Plex is converting (transcoding) the video for that device. Long lists scroll by themselves.
 - **Continue watching** (2×2, 4×2, 4×4): what you haven't finished, and your next episodes.
 - **Recently added** (2×2, 4×2, 4×4): the newest movies and shows.
 - **Media library** (2×2, 4×2): movies, shows, episodes and songs, and what arrived this week.
